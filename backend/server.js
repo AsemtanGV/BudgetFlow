@@ -3,23 +3,32 @@ const cors = require("cors");
 require("dotenv").config();
 
 const db = require("./db");
+const authRoutes = require("./routes/auth");
+const verifierToken = require("./middleware/auth");
 
 const app = express();
 
-// Permettre au frontend Vue.js de communiquer avec le backend
 app.use(cors());
-
-// Permettre de recevoir des données JSON
 app.use(express.json());
 
-// Route pour vérifier que le serveur fonctionne
+// Route d'accueil
 app.get("/", (req, res) => {
     res.json({ message: "Bienvenue sur l'API BudgetFlow !" });
 });
 
-const PORT = 3000;
+// Routes d'inscription et de connexion
+app.use("/api/auth", authRoutes);
 
-// Démarrer le serveur
+// Exemple de route protégée
+app.get("/api/profil", verifierToken, (req, res) => {
+    res.json({
+        message: "Accès autorisé !",
+        utilisateur_id: req.utilisateur.id
+    });
+});
+
+const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () => {
     console.log(`Serveur BudgetFlow démarré sur le port ${PORT}`);
 });
