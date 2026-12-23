@@ -3,8 +3,12 @@ const cors = require("cors");
 require("dotenv").config();
 
 const db = require("./db");
+
 const authRoutes = require("./routes/auth");
 const verifierToken = require("./middleware/auth");
+
+const categoriesRoutes = require("./routes/categories");
+const transactionsRoutes = require("./routes/transactions");
 
 const app = express();
 
@@ -16,10 +20,14 @@ app.get("/", (req, res) => {
     res.json({ message: "Bienvenue sur l'API BudgetFlow !" });
 });
 
-// Routes d'inscription et de connexion
+// Routes d'authentification
 app.use("/api/auth", authRoutes);
 
-// Exemple de route protégée
+// Routes des catégories et transactions
+app.use("/api/categories", categoriesRoutes);
+app.use("/api/transactions", transactionsRoutes);
+
+// Route protégée
 app.get("/api/profil", verifierToken, (req, res) => {
     res.json({
         message: "Accès autorisé !",
