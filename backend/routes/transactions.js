@@ -72,7 +72,7 @@ router.post("/", (req, res) => {
                     req.utilisateur.id,
                     categorie_id,
                     montant,
-                    description || null,
+                    description || "",
                     date_transaction
                 ],
                 (err, resultat) => {
