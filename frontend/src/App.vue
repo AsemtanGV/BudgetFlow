@@ -35,6 +35,10 @@ function deconnexion() {
                     Paiements
                 </router-link>
 
+                <router-link to="/objectifs">
+                    Objectifs d'épargne
+                </router-link>
+
                 <button @click="deconnexion">
                     Déconnexion
                 </button>

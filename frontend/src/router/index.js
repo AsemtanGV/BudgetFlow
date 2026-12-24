@@ -7,6 +7,7 @@ import DashboardView from "../views/DashboardView.vue";
 import TransactionsView from "../views/TransactionsView.vue";
 import BudgetsView from "../views/BudgetsView.vue";
 import PaiementsView from "../views/PaiementsView.vue";
+import ObjectifsView from "../views/ObjectifsView.vue";
 
 // Définition des routes
 const routes = [
@@ -40,6 +41,11 @@ const routes = [
     {
         path: "/paiements",
         component: PaiementsView,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: "/objectifs",
+        component: ObjectifsView,
         meta: { requiresAuth: true }
     }
 ];

@@ -12,6 +12,7 @@ const categoriesRoutes = require("./routes/categories");
 const transactionsRoutes = require("./routes/transactions");
 const budgetsRoutes = require("./routes/budgets");
 const paiementsRoutes = require("./routes/paiements");
+const objectifsRoutes = require("./routes/objectifs");
 
 const verifierToken = require("./middleware/auth");
 
@@ -39,6 +40,9 @@ app.use("/api/budgets", budgetsRoutes);
 
 // Routes des paiements récurrents
 app.use("/api/paiements", paiementsRoutes);
+
+// Routes des objectifs d'epargnes
+app.use("/api/objectifs", objectifsRoutes);
 
 // Route protégée pour vérifier l'utilisateur connecté
 app.get("/api/profil", verifierToken, (req, res) => {
