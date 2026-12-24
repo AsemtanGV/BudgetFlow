@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onMounted } from "vue";
-
-const API = "http://localhost:3000/api/objectifs";
+import { requeteAPI } from "../api";
 
 const objectifs = ref([]);
 const erreur = ref("");
@@ -15,17 +14,10 @@ const formulaire = ref({
     date_limite: ""
 });
 
-function headers() {
-    return {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`
-    };
-}
-
 // Charger les objectifs
 async function chargerObjectifs() {
     try {
-        const reponse = await fetch(API, { headers: headers() });
+        const reponse = await requeteAPI("/objectifs");
 
         if (!reponse.ok) {
             throw new Error("Impossible de charger les objectifs.");
@@ -45,13 +37,12 @@ async function enregistrerObjectif() {
     const modification = formulaire.value.id !== null;
 
     const url = modification
-        ? `${API}/${formulaire.value.id}`
-        : API;
+        ? `/objectifs/${formulaire.value.id}`
+        : "/objectifs";
 
     try {
-        const reponse = await fetch(url, {
+        const reponse = await requeteAPI(url, {
             method: modification ? "PUT" : "POST",
-            headers: headers(),
             body: JSON.stringify({
                 nom: formulaire.value.nom,
                 montant_cible: Number(formulaire.value.montant_cible),
@@ -74,7 +65,7 @@ async function enregistrerObjectif() {
     }
 }
 
-// Modifier un objectif
+// Préparer la modification
 function modifierObjectif(objectif) {
     formulaire.value = {
         id: objectif.id,
@@ -102,10 +93,12 @@ function annulerModification() {
 async function supprimerObjectif(id) {
     if (!confirm("Supprimer cet objectif ?")) return;
 
+    erreur.value = "";
+    message.value = "";
+
     try {
-        const reponse = await fetch(`${API}/${id}`, {
-            method: "DELETE",
-            headers: headers()
+        const reponse = await requeteAPI(`/objectifs/${id}`, {
+            method: "DELETE"
         });
 
         if (!reponse.ok) {
@@ -144,7 +137,12 @@ onMounted(chargerObjectifs);
 
             <form @submit.prevent="enregistrerObjectif">
                 <label>Nom de l'objectif</label>
-                <input v-model="formulaire.nom" type="text" maxlength="100" required />
+                <input
+                    v-model="formulaire.nom"
+                    type="text"
+                    maxlength="100"
+                    required
+                />
 
                 <label>Montant cible ($)</label>
                 <input
@@ -165,7 +163,10 @@ onMounted(chargerObjectifs);
                 />
 
                 <label>Date limite (facultative)</label>
-                <input v-model="formulaire.date_limite" type="date" />
+                <input
+                    v-model="formulaire.date_limite"
+                    type="date"
+                />
 
                 <button type="submit">
                     {{ formulaire.id ? "Enregistrer" : "Ajouter l'objectif" }}
@@ -214,8 +215,14 @@ onMounted(chargerObjectifs);
                     Date limite : {{ objectif.date_limite.slice(0, 10) }}
                 </p>
 
-                <button @click="modifierObjectif(objectif)">Modifier</button>
-                <button class="supprimer" @click="supprimerObjectif(objectif.id)">
+                <button @click="modifierObjectif(objectif)">
+                    Modifier
+                </button>
+
+                <button
+                    class="supprimer"
+                    @click="supprimerObjectif(objectif.id)"
+                >
                     Supprimer
                 </button>
             </div>

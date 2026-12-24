@@ -1,7 +1,6 @@
 ﻿<script setup>
 import { ref, onMounted } from "vue";
-
-const API = "http://localhost:3000/api";
+import { requeteAPI } from "../api";
 
 const paiements = ref([]);
 const erreur = ref("");
@@ -16,19 +15,10 @@ const formulaire = ref({
     actif: 1
 });
 
-function headers() {
-    return {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`
-    };
-}
-
 // Charger les paiements
 async function chargerPaiements() {
     try {
-        const reponse = await fetch(`${API}/paiements`, {
-            headers: headers()
-        });
+        const reponse = await requeteAPI("/paiements");
 
         if (!reponse.ok) {
             throw new Error("Impossible de charger les paiements.");
@@ -48,13 +38,12 @@ async function enregistrerPaiement() {
     const modification = formulaire.value.id !== null;
 
     const url = modification
-        ? `${API}/paiements/${formulaire.value.id}`
-        : `${API}/paiements`;
+        ? `/paiements/${formulaire.value.id}`
+        : "/paiements";
 
     try {
-        const reponse = await fetch(url, {
+        const reponse = await requeteAPI(url, {
             method: modification ? "PUT" : "POST",
-            headers: headers(),
             body: JSON.stringify({
                 nom: formulaire.value.nom,
                 montant: Number(formulaire.value.montant),
@@ -106,10 +95,12 @@ function annulerModification() {
 async function supprimerPaiement(id) {
     if (!confirm("Supprimer ce paiement ?")) return;
 
+    erreur.value = "";
+    message.value = "";
+
     try {
-        const reponse = await fetch(`${API}/paiements/${id}`, {
-            method: "DELETE",
-            headers: headers()
+        const reponse = await requeteAPI(`/paiements/${id}`, {
+            method: "DELETE"
         });
 
         if (!reponse.ok) {

@@ -1,8 +1,6 @@
 ﻿<script setup>
 import { ref, onMounted } from "vue";
-import { useRouter } from "vue-router";
-
-const router = useRouter();
+import { requeteAPI } from "../api";
 
 const transactions = ref([]);
 const categories = ref([]);
@@ -17,23 +15,11 @@ const chargement = ref(true);
 // Charger les données depuis l'API
 async function chargerDashboard() {
     try {
-        const token = localStorage.getItem("token");
-
-        const headers = {
-            Authorization: `Bearer ${token}`
-        };
-
-        // Récupérer les catégories et les transactions
+        // Récupérer les transactions et les catégories
         const [repTransactions, repCategories] = await Promise.all([
-            fetch("http://localhost:3000/api/transactions", { headers }),
-            fetch("http://localhost:3000/api/categories", { headers })
+            requeteAPI("/transactions"),
+            requeteAPI("/categories")
         ]);
-
-        if (repTransactions.status === 401 || repCategories.status === 401) {
-            localStorage.removeItem("token");
-            router.push("/connexion");
-            return;
-        }
 
         if (!repTransactions.ok || !repCategories.ok) {
             throw new Error("Impossible de charger les données.");
@@ -113,30 +99,32 @@ function formatMontant(montant) {
                 Aucune transaction pour le moment.
             </p>
 
-            <table v-else>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Description</th>
-                        <th>Catégorie</th>
-                        <th>Montant</th>
-                    </tr>
-                </thead>
+            <div v-else class="tableau">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Catégorie</th>
+                            <th>Montant</th>
+                        </tr>
+                    </thead>
 
-                <tbody>
-                    <tr
-                        v-for="transaction in transactions.slice(0, 5)"
-                        :key="transaction.id"
-                    >
-                        <td>
-                            {{ transaction.date_transaction?.slice(0, 10) }}
-                        </td>
-                        <td>{{ transaction.description }}</td>
-                        <td>{{ transaction.categorie }}</td>
-                        <td>{{ formatMontant(transaction.montant) }}</td>
-                    </tr>
-                </tbody>
-            </table>
+                    <tbody>
+                        <tr
+                            v-for="transaction in transactions.slice(0, 5)"
+                            :key="transaction.id"
+                        >
+                            <td>
+                                {{ transaction.date_transaction?.slice(0, 10) }}
+                            </td>
+                            <td>{{ transaction.description }}</td>
+                            <td>{{ transaction.categorie }}</td>
+                            <td>{{ formatMontant(transaction.montant) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </template>
@@ -176,6 +164,10 @@ function formatMontant(montant) {
 
 .solde {
     background: #2563eb;
+}
+
+.tableau {
+    overflow-x: auto;
 }
 
 table {

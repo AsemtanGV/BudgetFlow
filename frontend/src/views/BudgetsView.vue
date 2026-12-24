@@ -1,7 +1,6 @@
 ﻿<script setup>
 import { ref, onMounted } from "vue";
-
-const API = "http://localhost:3000/api";
+import { requeteAPI } from "../api";
 
 const budgets = ref([]);
 const categories = ref([]);
@@ -16,19 +15,12 @@ const formulaire = ref({
     annee: new Date().getFullYear()
 });
 
-function headers() {
-    return {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`
-    };
-}
-
 // Charger les budgets et les catégories
 async function chargerDonnees() {
     try {
         const [repBudgets, repCategories] = await Promise.all([
-            fetch(`${API}/budgets`, { headers: headers() }),
-            fetch(`${API}/categories`, { headers: headers() })
+            requeteAPI("/budgets"),
+            requeteAPI("/categories")
         ]);
 
         if (!repBudgets.ok || !repCategories.ok) {
@@ -54,13 +46,12 @@ async function enregistrerBudget() {
     const modification = formulaire.value.id !== null;
 
     const url = modification
-        ? `${API}/budgets/${formulaire.value.id}`
-        : `${API}/budgets`;
+        ? `/budgets/${formulaire.value.id}`
+        : "/budgets";
 
     try {
-        const reponse = await fetch(url, {
+        const reponse = await requeteAPI(url, {
             method: modification ? "PUT" : "POST",
-            headers: headers(),
             body: JSON.stringify({
                 categorie_id: Number(formulaire.value.categorie_id),
                 montant_limite: Number(formulaire.value.montant_limite),
@@ -109,10 +100,12 @@ function annulerModification() {
 async function supprimerBudget(id) {
     if (!confirm("Supprimer ce budget ?")) return;
 
+    erreur.value = "";
+    message.value = "";
+
     try {
-        const reponse = await fetch(`${API}/budgets/${id}`, {
-            method: "DELETE",
-            headers: headers()
+        const reponse = await requeteAPI(`/budgets/${id}`, {
+            method: "DELETE"
         });
 
         if (!reponse.ok) {
@@ -194,7 +187,9 @@ onMounted(chargerDonnees);
         <section>
             <h3>Liste des budgets</h3>
 
-            <p v-if="budgets.length === 0">Aucun budget pour le moment.</p>
+            <p v-if="budgets.length === 0">
+                Aucun budget pour le moment.
+            </p>
 
             <div v-else class="tableau">
                 <table>
@@ -215,8 +210,14 @@ onMounted(chargerDonnees);
                             <td>{{ budget.mois }}</td>
                             <td>{{ budget.annee }}</td>
                             <td>
-                                <button @click="modifierBudget(budget)">Modifier</button>
-                                <button class="supprimer" @click="supprimerBudget(budget.id)">
+                                <button @click="modifierBudget(budget)">
+                                    Modifier
+                                </button>
+
+                                <button
+                                    class="supprimer"
+                                    @click="supprimerBudget(budget.id)"
+                                >
                                     Supprimer
                                 </button>
                             </td>

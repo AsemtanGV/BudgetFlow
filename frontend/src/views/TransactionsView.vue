@@ -1,5 +1,6 @@
 ﻿<script setup>
 import { ref, onMounted } from "vue";
+import { requeteAPI } from "../api";
 
 const transactions = ref([]);
 const categories = ref([]);
@@ -19,21 +20,12 @@ const nouvelleCategorie = ref({
     type: "depense"
 });
 
-const API = "http://localhost:3000/api";
-
-function headers() {
-    return {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`
-    };
-}
-
 // Charger les transactions et les catégories
 async function chargerDonnees() {
     try {
         const [repTransactions, repCategories] = await Promise.all([
-            fetch(`${API}/transactions`, { headers: headers() }),
-            fetch(`${API}/categories`, { headers: headers() })
+            requeteAPI("/transactions"),
+            requeteAPI("/categories")
         ]);
 
         if (!repTransactions.ok || !repCategories.ok) {
@@ -55,15 +47,14 @@ async function enregistrerTransaction() {
     const modification = formulaire.value.id !== null;
 
     const url = modification
-        ? `${API}/transactions/${formulaire.value.id}`
-        : `${API}/transactions`;
+        ? `/transactions/${formulaire.value.id}`
+        : "/transactions";
 
     const methode = modification ? "PUT" : "POST";
 
     try {
-        const reponse = await fetch(url, {
+        const reponse = await requeteAPI(url, {
             method: methode,
-            headers: headers(),
             body: JSON.stringify({
                 montant: Number(formulaire.value.montant),
                 categorie_id: Number(formulaire.value.categorie_id),
@@ -86,7 +77,7 @@ async function enregistrerTransaction() {
     }
 }
 
-// Remplir le formulaire pour modifier une transaction
+// Préparer la modification d'une transaction
 function modifierTransaction(transaction) {
     formulaire.value = {
         id: transaction.id,
@@ -112,10 +103,12 @@ function annulerModification() {
 async function supprimerTransaction(id) {
     if (!confirm("Supprimer cette transaction ?")) return;
 
+    erreur.value = "";
+    message.value = "";
+
     try {
-        const reponse = await fetch(`${API}/transactions/${id}`, {
-            method: "DELETE",
-            headers: headers()
+        const reponse = await requeteAPI(`/transactions/${id}`, {
+            method: "DELETE"
         });
 
         if (!reponse.ok) {
@@ -135,9 +128,8 @@ async function ajouterCategorie() {
     message.value = "";
 
     try {
-        const reponse = await fetch(`${API}/categories`, {
+        const reponse = await requeteAPI("/categories", {
             method: "POST",
-            headers: headers(),
             body: JSON.stringify(nouvelleCategorie.value)
         });
 
