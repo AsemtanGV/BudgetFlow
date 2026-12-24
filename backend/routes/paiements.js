@@ -1,7 +1,8 @@
-const express = require("express");
+﻿const express = require("express");
 const db = require("../db");
 const verifierToken = require("../middleware/auth");
 
+const verifierProprietaire = require("../middleware/autorisation");
 const router = express.Router();
 
 router.use(verifierToken);
@@ -61,7 +62,7 @@ router.post("/", (req, res) => {
 });
 
 // Modifier un paiement
-router.put("/:id", (req, res) => {
+router.put("/:id", verifierProprietaire("paiements"), (req, res) => {
     const { nom, montant, frequence, prochaine_date, actif } = req.body;
 
     if (!donneesValides(nom, montant, frequence, prochaine_date, actif)) {
@@ -94,7 +95,7 @@ router.put("/:id", (req, res) => {
 });
 
 // Supprimer un paiement
-router.delete("/:id", (req, res) => {
+router.delete("/:id", verifierProprietaire("paiements"), (req, res) => {
     db.query(
         "DELETE FROM paiements WHERE id = ? AND utilisateur_id = ?",
         [req.params.id, req.utilisateur.id],

@@ -1,7 +1,8 @@
-const express = require("express");
+﻿const express = require("express");
 const db = require("../db");
 const verifierToken = require("../middleware/auth");
 
+const verifierProprietaire = require("../middleware/autorisation");
 const router = express.Router();
 
 // Protéger toutes les routes
@@ -60,7 +61,7 @@ router.post("/", (req, res) => {
 });
 
 // Modifier un objectif
-router.put("/:id", (req, res) => {
+router.put("/:id", verifierProprietaire("objectifs_epargne"), (req, res) => {
     const { nom, montant_cible, montant_actuel, date_limite } = req.body;
 
     if (!donneesValides(nom, montant_cible, montant_actuel)) {
@@ -92,7 +93,7 @@ router.put("/:id", (req, res) => {
 });
 
 // Supprimer un objectif
-router.delete("/:id", (req, res) => {
+router.delete("/:id", verifierProprietaire("objectifs_epargne"), (req, res) => {
     db.query(
         "DELETE FROM objectifs_epargne WHERE id = ? AND utilisateur_id = ?",
         [req.params.id, req.utilisateur.id],

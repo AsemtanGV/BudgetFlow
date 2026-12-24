@@ -1,7 +1,8 @@
-const express = require("express");
+﻿const express = require("express");
 const db = require("../db");
 const verifierToken = require("../middleware/auth");
 
+const verifierProprietaire = require("../middleware/autorisation");
 const router = express.Router();
 
 // Toutes les routes nécessitent une connexion
@@ -52,7 +53,7 @@ router.post("/", (req, res) => {
 });
 
 // Modifier une catégorie
-router.put("/:id", (req, res) => {
+router.put("/:id", verifierProprietaire("categories"), (req, res) => {
     const { nom, type } = req.body;
 
     if (
@@ -82,7 +83,7 @@ router.put("/:id", (req, res) => {
 });
 
 // Supprimer une catégorie
-router.delete("/:id", (req, res) => {
+router.delete("/:id", verifierProprietaire("categories"), (req, res) => {
     db.query(
         "DELETE FROM categories WHERE id = ? AND utilisateur_id = ?",
         [req.params.id, req.utilisateur.id],

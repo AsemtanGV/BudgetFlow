@@ -1,7 +1,8 @@
-const express = require("express");
+﻿const express = require("express");
 const db = require("../db");
 const verifierToken = require("../middleware/auth");
 
+const verifierProprietaire = require("../middleware/autorisation");
 const router = express.Router();
 
 router.use(verifierToken);
@@ -91,7 +92,7 @@ router.post("/", (req, res) => {
 });
 
 // Modifier une transaction
-router.put("/:id", (req, res) => {
+router.put("/:id", verifierProprietaire("transactions"), (req, res) => {
     const { montant, categorie_id, description, date_transaction } = req.body;
 
     if (
@@ -143,7 +144,7 @@ router.put("/:id", (req, res) => {
 });
 
 // Supprimer une transaction
-router.delete("/:id", (req, res) => {
+router.delete("/:id", verifierProprietaire("transactions"), (req, res) => {
     db.query(
         "DELETE FROM transactions WHERE id = ? AND utilisateur_id = ?",
         [req.params.id, req.utilisateur.id],
