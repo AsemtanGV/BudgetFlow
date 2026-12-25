@@ -1,6 +1,7 @@
 ﻿<script setup>
 import { ref, onMounted } from "vue";
 import { requeteAPI } from "../api";
+import MessageAlerte from "../components/MessageAlerte.vue";
 
 const transactions = ref([]);
 const categories = ref([]);
@@ -159,8 +160,8 @@ onMounted(chargerDonnees);
     <div>
         <h2>Gestion des transactions</h2>
 
-        <p v-if="erreur" class="erreur">{{ erreur }}</p>
-        <p v-if="message" class="succes">{{ message }}</p>
+        <MessageAlerte :texte="erreur" type="erreur" />
+        <MessageAlerte :texte="message" type="succes" />
 
         <!-- Formulaire des transactions -->
         <section>

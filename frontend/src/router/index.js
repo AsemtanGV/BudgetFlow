@@ -8,6 +8,7 @@ import TransactionsView from "../views/TransactionsView.vue";
 import BudgetsView from "../views/BudgetsView.vue";
 import PaiementsView from "../views/PaiementsView.vue";
 import ObjectifsView from "../views/ObjectifsView.vue";
+import NotFoundView from "../views/NotFoundView.vue";
 
 // Définition des routes
 const routes = [
@@ -47,6 +48,10 @@ const routes = [
         path: "/objectifs",
         component: ObjectifsView,
         meta: { requiresAuth: true }
+    },
+    {
+        path: "/:pathMatch(.*)*",
+        component: NotFoundView
     }
 ];
 
