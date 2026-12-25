@@ -3,6 +3,7 @@ const db = require("../db");
 const verifierToken = require("../middleware/auth");
 
 const verifierProprietaire = require("../middleware/autorisation");
+const { erreur } = require("../utils/reponses");
 const router = express.Router();
 
 // Toutes les routes nécessitent une connexion
@@ -27,13 +28,18 @@ router.get("/", (req, res) => {
 router.post("/", (req, res) => {
     const { nom, type } = req.body;
 
-    if (
-        typeof nom !== "string" ||
-        !nom.trim() ||
-        nom.length > 100 ||
-        !["revenu", "depense"].includes(type)
-    ) {
-        return res.status(400).json({ message: "Données invalides" });
+    const erreurs = {};
+
+    if (typeof nom !== "string" || !nom.trim() || nom.length > 100) {
+        erreurs.nom = "Le nom doit contenir entre 1 et 100 caractères.";
+    }
+
+    if (!["revenu", "depense"].includes(type)) {
+        erreurs.type = "Le type doit être revenu ou depense.";
+    }
+
+    if (Object.keys(erreurs).length > 0) {
+        return erreur(res, 400, "Données invalides", erreurs);
     }
 
     db.query(
@@ -56,13 +62,18 @@ router.post("/", (req, res) => {
 router.put("/:id", verifierProprietaire("categories"), (req, res) => {
     const { nom, type } = req.body;
 
-    if (
-        typeof nom !== "string" ||
-        !nom.trim() ||
-        nom.length > 100 ||
-        !["revenu", "depense"].includes(type)
-    ) {
-        return res.status(400).json({ message: "Données invalides" });
+    const erreurs = {};
+
+    if (typeof nom !== "string" || !nom.trim() || nom.length > 100) {
+        erreurs.nom = "Le nom doit contenir entre 1 et 100 caractères.";
+    }
+
+    if (!["revenu", "depense"].includes(type)) {
+        erreurs.type = "Le type doit être revenu ou depense.";
+    }
+
+    if (Object.keys(erreurs).length > 0) {
+        return erreur(res, 400, "Données invalides", erreurs);
     }
 
     db.query(
@@ -108,3 +119,5 @@ router.delete("/:id", verifierProprietaire("categories"), (req, res) => {
 });
 
 module.exports = router;
+
+
